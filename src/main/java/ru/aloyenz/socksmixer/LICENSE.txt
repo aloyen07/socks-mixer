@@ -1,0 +1,19 @@
+Copyright (C) 2025 Aloyenz (aloyen07)
+
+This project is released under the GNU General Public License v3 (GPLv3) with the following additional terms:
+
+1. Open-Source Use
+   You are free to copy, modify, and distribute this code under the terms of the GPLv3.
+   Any forks or derivative works must also be released under the GPLv3 (strong copyleft).
+
+2. Non-Commercial Use
+   This project is intended for non-commercial use only.
+   Any commercial use, including but not limited to selling the software, offering it as a paid service, or deriving revenue from it, requires separate written permission from the author.
+
+3. Commercial License
+   To use this project for commercial purposes, you must contact the author to obtain a separate license.
+   Terms of the commercial license, including any fees or revenue-sharing agreements, will be negotiated on a case-by-case basis.
+
+4. Full GPLv3 License
+   The full text of the GNU General Public License v3 is available at:
+   https://www.gnu.org/licenses/gpl-3.0.html
