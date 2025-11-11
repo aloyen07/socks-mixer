@@ -6,6 +6,15 @@ import ru.aloyenz.socksmixer.exception.ConfigurationException;
 
 public class SocksConfig {
 
+    @SerializedName("id")
+    public int id = 0;
+
+    @SerializedName("type")
+    public Type type = Type.REMOTE;
+
+    @SerializedName("name")
+    public String name = "Some proxy";
+
     @SerializedName("host")
     public String host = "127.0.0.1";
 
@@ -29,5 +38,12 @@ public class SocksConfig {
         if (port < 1 || port > 65535) {
             throw new ConfigurationException("SOCKS-CFG: Port " + port + " is out of range (1-65535)");
         }
+    }
+
+    public enum Type {
+
+        LOOPBACK,
+        REMOTE
+
     }
 }

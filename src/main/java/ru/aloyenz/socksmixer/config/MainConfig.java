@@ -59,6 +59,9 @@ public class MainConfig {
     @SerializedName("socks_proxies")
     public List<SocksConfig> socksProxies = List.of(new SocksConfig());
 
+    @SerializedName("split_tunneling_rules")
+    public SplitTunnelingRulesConfig splitTunnelingRules = new SplitTunnelingRulesConfig();
+
     public void checkAll() throws ConfigurationException {
         if (!correctlyLoaded) {
             throw new ConfigurationException("Configuration is created. You need to fill it with correct values and restart the application.");

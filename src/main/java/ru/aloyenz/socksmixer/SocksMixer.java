@@ -5,18 +5,14 @@ import org.slf4j.LoggerFactory;
 import ru.aloyenz.socksmixer.config.MainConfig;
 import ru.aloyenz.socksmixer.config.SocksConfig;
 import ru.aloyenz.socksmixer.exception.ConfigurationException;
-import ru.aloyenz.socksmixer.socks.ForwardingSocks5Handler;
-import ru.aloyenz.socksmixer.socks.ForwardingSocksProxyServer;
-import ru.aloyenz.socksmixer.socks.SocksClient;
-import sockslib.common.SocksException;
+import ru.aloyenz.socksmixer.socks.*;
 import sockslib.common.methods.NoAuthenticationRequiredMethod;
 import sockslib.common.methods.SocksMethodRegistry;
+import sockslib.common.methods.UsernamePasswordMethod;
 import sockslib.server.*;
 import sockslib.server.manager.User;
-import sockslib.server.msg.CommandMessage;
 
 import java.io.File;
-import java.io.IOException;
 import java.net.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,8 +25,7 @@ public class SocksMixer {
     private static Logger log = LoggerFactory.getLogger(SocksMixer.class);
     private static MainConfig mainConfig;
 
-    private static SocksProxyServer server;
-    private static SocksClient proxy;
+    private static SplittableSocksProxyServer server;
 
     @SuppressWarnings("all") // Path traversal in args. Suppressing it as this is a CLI application.
     public static void main(String[] args) {
@@ -94,11 +89,14 @@ public class SocksMixer {
         SocksMethodRegistry.putMethod(new NoAuthenticationRequiredMethod());
 
         log.info("Starting SOCKS services...");
+        server = new SplittableSocksProxyServer(SplittableSocks5Handler.class, mainConfig.targetPort);
+
         if (mainConfig.user != null && mainConfig.password != null) {
             User user = new User(mainConfig.user, mainConfig.password);
-            server = SocksProxyServerFactory.newUsernamePasswordAuthenticationServer(mainConfig.targetPort, user);
+            UsernamePasswordAuthenticator authenticator = new UsernamePasswordAuthenticator();
+            authenticator.addUser(user.getUsername(), user.getPassword());
+            server.setSupportMethods(new UsernamePasswordMethod(authenticator));
         } else {
-            server = SocksProxyServerFactory.newNoAuthenticationServer();
             server.setSupportMethods(new NoAuthenticationRequiredMethod());
         }
 
@@ -110,11 +108,15 @@ public class SocksMixer {
         configList.sort((c1, c2) -> Integer.compare(c1.priority, c2.priority));
 
         try {
-            proxy = new SocksClient(configList.getFirst());
-            proxy.start();
+
+            ConnectionStore store = new ConnectionStore(mainConfig.socksProxies);
+            store.buildConnections();
+            store.startAll();
+
+            SplitTunnelingManager splitTunnelingManager = new SplitTunnelingManager(store, mainConfig.splitTunnelingRules);
 
             server.setBindAddr(InetAddress.getByName(mainConfig.targetHost));
-            server.setProxy(proxy.getProxy());
+            server.setSplitTunneling(splitTunnelingManager);
 
             server.start();
         } catch (Exception e) {
